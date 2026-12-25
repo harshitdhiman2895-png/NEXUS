@@ -1,0 +1,23 @@
+{
+  "name": "nexus",
+  "version": "1.0.0",
+  "description": "NEXUS - Intelligent Desktop Ecosystem",
+  "main": "app/main/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  },
+  "dependencies": {
+    "@google/genai": "^2.32.0",
+    "dotenv": "^18.0.5",
+    "firebase": "^13.5.1",
+    "qrcode": "^1.5.4",
+    "systeminformation": "^5.33.15"
+  },
+  "allowScripts": {
+    "electron@45.7.0": true,
+    "protobufjs@7.6.6": true
+  }
+}

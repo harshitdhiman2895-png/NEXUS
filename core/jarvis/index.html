@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS // Your AI Assistant</title>
+  <style>
+    :root {
+      --bg-deep: #030914;
+      --bg-surface: rgba(8, 20, 38, 0.88);
+      --bg-card: rgba(10, 25, 47, 0.82);
+      --border-dim: rgba(56, 189, 248, 0.22);
+      --border-glow: rgba(56, 189, 248, 0.55);
+      --cyan: #38bdf8;
+      --cyan-bright: #7dd3fc;
+      --green: #22c55e;
+      --text-main: #eef7ff;
+      --text-muted: #84a4c2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 35% 45%, rgba(14, 165, 233, 0.16) 0%, transparent 52%),
+        radial-gradient(circle at 80% 85%, rgba(2, 132, 199, 0.14) 0%, transparent 48%),
+        linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        var(--bg-deep);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, 100% 100%;
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      grid-template-rows: 64px 1fr;
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--border-dim);
+      background: rgba(5, 13, 26, 0.92);
+      position: relative;
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 205px;
+      width: 240px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.38), inset 0 0 10px rgba(56, 189, 248, 0.2);
+      color: var(--cyan);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 70%);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .active-engine-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: rgba(10, 26, 48, 0.85);
+      font-size: 11px;
+      color: var(--cyan-bright);
+      letter-spacing: 0.5px;
+    }
+
+    .header-status {
+      font-size: 12px;
+      color: var(--cyan-bright);
+      letter-spacing: 0.8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* LEFT NAVIGATION RAIL */
+    .sidebar {
+      border-right: 1px solid var(--border-dim);
+      background: rgba(5, 14, 28, 0.9);
+      padding: 18px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .nav-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.28), rgba(14, 165, 233, 0.08));
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.14), inset 3px 0 0 var(--cyan);
+    }
+
+    .online-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(56, 189, 248, 0.12);
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* MAIN VIEWPORT */
+    .viewport {
+      position: relative;
+      padding: 22px 26px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      gap: 20px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* 1. HOME VIEW */
+    .home-stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      align-items: center;
+      gap: 28px;
+      min-height: 250px;
+    }
+
+    .arc-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arc-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .spin-cw {
+      transform-origin: 120px 120px;
+      animation: spinCW 14s linear infinite;
+    }
+
+    .spin-ccw {
+      transform-origin: 120px 120px;
+      animation: spinCCW 20s linear infinite;
+    }
+
+    .pulse-ring {
+      transform-origin: 120px 120px;
+      animation: hudPulse 3.2s ease-in-out infinite;
+    }
+
+    body.mode-pulse .spin-cw,
+    body.mode-pulse .spin-ccw {
+      animation: none;
+    }
+
+    body.busy .spin-cw { animation-duration: 2.2s; }
+    body.busy .spin-ccw { animation-duration: 3s; }
+
+    @keyframes spinCW { to { transform: rotate(360deg); } }
+    @keyframes spinCCW { to { transform: rotate(-360deg); } }
+    @keyframes hudPulse {
+      0%, 100% { transform: scale(0.97); opacity: 0.72; }
+      50% { transform: scale(1.03); opacity: 1; }
+    }
+
+    .arc-core-disc {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(125, 211, 252, 0.7);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.26) 0%, rgba(5, 16, 32, 0.94) 76%);
+      box-shadow: 0 0 34px rgba(56, 189, 248, 0.34), inset 0 0 22px rgba(56, 189, 248, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .arc-label {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+    }
+
+    .arc-substate {
+      font-size: 9.5px;
+      letter-spacing: 2px;
+      color: var(--cyan-bright);
+      margin-top: 3px;
+    }
+
+    .dialogue-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 330px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .dialogue-panel::-webkit-scrollbar { width: 5px; }
+    .dialogue-panel::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 999px; }
+
+    .bubble {
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      max-width: 680px;
+      position: relative;
+    }
+
+    .bubble.jarvis {
+      background: linear-gradient(145deg, rgba(12, 30, 56, 0.88), rgba(8, 20, 38, 0.88));
+      border: 1px solid var(--border-dim);
+      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16);
+      color: var(--text-main);
+    }
+
+    .bubble.user {
+      align-self: flex-end;
+      background: rgba(14, 165, 233, 0.22);
+      border: 1px solid var(--border-glow);
+      color: #fff;
+      font-size: 14.5px;
+      padding: 11px 16px;
+    }
+
+    .bubble-generated-img {
+      margin-top: 10px;
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      border: 1px solid var(--border-glow);
+      display: block;
+    }
+
+    .home-input-row {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(8, 21, 41, 0.94);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(125, 211, 252, 0.18);
+    }
+
+    .icon-trigger {
+      background: transparent;
+      border: none;
+      color: var(--cyan);
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-trigger:hover {
+      transform: scale(1.08);
+      color: var(--cyan-bright);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    body.listening .icon-trigger.mic {
+      color: #fb7185;
+      background: rgba(251, 113, 133, 0.16);
+    }
+
+    .home-input-row input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 14.5px;
+    }
+
+    .home-input-row input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* 2. SYSTEM MONITOR VIEW */
+    .metrics-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .metric-card {
+      background: linear-gradient(160deg, rgba(12, 29, 54, 0.86), rgba(8, 20, 38, 0.84));
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.5), transparent);
+    }
+
+    .metric-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--cyan-bright);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .metric-head svg {
+      width: 26px;
+      height: 26px;
+      stroke: var(--cyan);
+      fill: none;
+      stroke-width: 1.7;
+    }
+
+    .metric-big {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-bg {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(20, 42, 74, 0.95);
+      overflow: hidden;
+    }
+
+    .bar-fg {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, var(--cyan));
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+      transition: width 0.45s ease;
+    }
+
+    .sys-bottom-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .sub-panel {
+      background: linear-gradient(160deg, rgba(12, 29, 54, 0.86), rgba(8, 20, 38, 0.84));
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sub-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--cyan-bright);
+    }
+
+    .sub-panel-value {
+      font-size: 30px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .net-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .net-status-green {
+      font-size: 24px;
+      font-weight: 700;
+      color: #34d399;
+      margin-top: 4px;
+    }
+
+    .net-status-offline {
+      font-size: 24px;
+      font-weight: 700;
+      color: #f87171;
+      margin-top: 4px;
+    }
+
+    .signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 36px;
+    }
+
+    .signal-bars span {
+      width: 6px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--cyan), #0284c7);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+    }
+
+    .signal-bars.offline span {
+      background: rgba(148, 163, 184, 0.35);
+      box-shadow: none;
+    }
+
+    /* 3. MODES VIEW */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 12px;
+    }
+
+    .mode-card {
+      background: linear-gradient(165deg, rgba(12, 30, 56, 0.88), rgba(8, 20, 38, 0.84));
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      padding: 32px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      position: relative;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mode-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.55), transparent);
+    }
+
+    .mode-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.16);
+    }
+
+    .mode-icon-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .mode-icon-ring svg {
+      width: 30px;
+      height: 30px;
+      stroke: var(--cyan);
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .mode-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .mode-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .launch-btn {
+      padding: 9px 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border-glow);
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.34), rgba(7, 42, 78, 0.6));
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .launch-btn:hover {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.52), rgba(14, 116, 144, 0.72));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    /* 4. MEMORY & 5. SETTINGS VIEWS */
+    .settings-tabs {
+      display: flex;
+      gap: 10px;
+    }
+
+    .stab-btn {
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border-dim);
+      background: rgba(9, 22, 42, 0.75);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .stab-btn.active {
+      color: #fff;
+      border-color: var(--border-glow);
+      background: rgba(14, 165, 233, 0.28);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+    }
+
+    .settings-card {
+      background: linear-gradient(160deg, rgba(12, 29, 54, 0.86), rgba(8, 20, 38, 0.84));
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 28px;
+      align-items: center;
+      position: relative;
+    }
+
+    .settings-graphic {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .settings-graphic svg {
+      width: 112px;
+      height: 112px;
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.4));
+    }
+
+    .settings-save-note {
+      font-size: 11px;
+      color: #34d399;
+      min-height: 16px;
+      letter-spacing: 0.4px;
+    }
+
+    .setting-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    select.hud-select,
+    input.hud-input {
+      min-width: 245px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-dim);
+      background: #071529;
+      color: #fff;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    select.hud-select {
+      cursor: pointer;
+    }
+
+    select.hud-select:focus,
+    input.hud-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .memory-list {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .memory-entry {
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(13, 31, 58, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="4" />
+          <line x1="12" y1="3" x2="12" y2="6" />
+          <line x1="12" y1="18" x2="12" y2="21" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">JARVIS</div>
+        <div class="brand-sub" id="headerSubtitle">Your AI Assistant</div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="active-engine-badge" id="activeEngineBadge">Gemini • gemini-3.5-flash-lite</div>
+      <div class="header-status" id="headerClock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <nav class="nav-group">
+      <button class="nav-btn active" data-view="home" data-sub="Your AI Assistant">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-view="system" data-sub="System Monitor">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+        <span>System</span>
+      </button>
+      <button class="nav-btn" data-view="modes" data-sub="Select a Mode">
+        <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+        <span>Modes</span>
+      </button>
+      <button class="nav-btn" data-view="memory" data-sub="Saved Memories">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+        <span>Memory</span>
+      </button>
+      <button class="nav-btn" data-view="settings" data-sub="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="online-footer">
+      <span class="online-dot"></span>
+      <span>Online</span>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="viewport">
+    <!-- 1. HOME -->
+    <section class="view active" id="view-home">
+      <div class="home-stage">
+        <div class="arc-wrap">
+          <svg class="arc-svg" viewBox="0 0 240 240">
+            <defs>
+              <linearGradient id="hudRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95" />
+                <stop offset="50%" stop-color="#0284c7" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.95" />
+              </linearGradient>
+            </defs>
+            <g class="spin-cw">
+              <circle cx="120" cy="120" r="108" fill="none" stroke="url(#hudRingGrad)" stroke-width="2.5" stroke-dasharray="48 16 14 16" />
+              <circle cx="120" cy="120" r="114" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1" stroke-dasharray="3 9" />
+            </g>
+            <g class="spin-ccw">
+              <circle cx="120" cy="120" r="90" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="5" stroke-dasharray="10 14" />
+              <circle cx="120" cy="120" r="79" fill="none" stroke="rgba(125,211,252,0.3)" stroke-width="1.2" />
+            </g>
+            <circle class="pulse-ring" cx="120" cy="120" r="100" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="1" />
+          </svg>
+
+          <div class="arc-core-disc">
+            <span class="arc-label">JARVIS</span>
+            <span class="arc-substate" id="coreSubstate">ONLINE</span>
+          </div>
+        </div>
+
+        <div class="dialogue-panel" id="dialoguePanel">
+          <div class="bubble jarvis">Hello, I'm JARVIS.
+How can I help you today?</div>
+        </div>
+      </div>
+
+      <div class="home-input-row">
+        <button class="icon-trigger mic" id="homeVoiceBtn" title="Use Voice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="10" x2="4" y2="14" />
+            <line x1="8" y1="7" x2="8" y2="17" />
+            <line x1="12" y1="4" x2="12" y2="20" />
+            <line x1="16" y1="7" x2="16" y2="17" />
+            <line x1="20" y1="10" x2="20" y2="14" />
+          </svg>
+        </button>
+        <input id="homeInput" type="text" placeholder="Type a message, use voice, or capture screenshot..." />
+        <button class="icon-trigger" id="homeVisionBtn" title="Capture Screenshot">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button class="icon-trigger" id="homeSendBtn" title="Send">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. SYSTEM MONITOR -->
+    <section class="view" id="view-system">
+      <div class="metrics-4">
+        <div class="metric-card">
+          <div class="metric-head">
+            <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="5"/><line x1="15" y1="2" x2="15" y2="5"/><line x1="9" y1="19" x2="9" y2="22"/><line x1="15" y1="19" x2="15" y2="22"/><line x1="19" y1="9" x2="22" y2="9"/><line x1="19" y1="15" x2="22" y2="15"/><line x1="2" y1="9" x2="5" y2="9"/><line x1="2" y1="15" x2="5" y2="15"/></svg>
+            <span>CPU</span>
+          </div>
+          <div class="metric-big" id="sysCpuVal">--%</div>
+          <div class="bar-bg"><div class="bar-fg" id="sysCpuBar"></div></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-head">
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><line x1="7" y1="11" x2="7" y2="13"/><line x1="11" y1="11" x2="11" y2="13"/><line x1="15" y1="11" x2="15" y2="13"/><line x1="6" y1="17" x2="6" y2="20"/><line x1="18" y1="17" x2="18" y2="20"/></svg>
+            <span>RAM</span>
+          </div>
+          <div class="metric-big" id="sysRamVal">--%</div>
+          <div class="bar-bg"><div class="bar-fg" id="sysRamBar"></div></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-head">
+            <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            <span>Disk</span>
+          </div>
+          <div class="metric-big" id="sysDiskVal">--%</div>
+          <div class="bar-bg"><div class="bar-fg" id="sysDiskBar"></div></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-head">
+            <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8.5" cy="12" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><line x1="5" y1="18" x2="5" y2="21"/></svg>
+            <span>GPU</span>
+          </div>
+          <div class="metric-big" id="sysGpuVal">N/A</div>
+          <div class="bar-bg"><div class="bar-fg" id="sysGpuBar"></div></div>
+        </div>
+      </div>
+
+      <div class="sys-bottom-2">
+        <div class="sub-panel">
+          <div>
+            <div class="sub-panel-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>Power / Battery</span>
+            </div>
+            <div class="sub-panel-value" id="sysPowerVal">AC Power</div>
+          </div>
+          <svg width="100%" height="64" viewBox="0 0 320 64" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M0 46 Q 55 34, 110 42 T 220 26 T 320 20 L 320 64 L 0 64 Z" fill="url(#sparkFill)" />
+            <path d="M0 46 Q 55 34, 110 42 T 220 26 T 320 20" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+          </svg>
+        </div>
+
+        <div class="sub-panel">
+          <div class="sub-panel-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+            <span>Network</span>
+          </div>
+          <div class="net-row">
+            <div>
+              <div class="net-status-green" id="sysNetStatus">Connected</div>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;" id="sysNetDetail">↓ Checking Network Link...</div>
+            </div>
+            <div class="signal-bars" id="sysNetBars">
+              <span style="height:10px;"></span>
+              <span style="height:16px;"></span>
+              <span style="height:22px;"></span>
+              <span style="height:29px;"></span>
+              <span style="height:36px;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MODES -->
+    <section class="view" id="view-modes">
+      <div class="modes-grid">
+        <div class="mode-card">
+          <div class="mode-icon-ring">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="9" x2="7" y2="9"/><line x1="2" y1="15" x2="7" y2="15"/><line x1="17" y1="9" x2="22" y2="9"/><line x1="17" y1="15" x2="22" y2="15"/></svg>
+          </div>
+          <div class="mode-name">Editing Mode</div>
+          <div class="mode-desc">Close distractions &amp; launch editor</div>
+          <button class="launch-btn" data-mode-cmd="editing mode">Launch</button>
+        </div>
+
+        <div class="mode-card">
+          <div class="mode-icon-ring">
+            <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+          </div>
+          <div class="mode-name">Gaming Mode</div>
+          <div class="mode-desc">Open Steam / game launcher</div>
+          <button class="launch-btn" data-mode-cmd="gaming mode">Launch</button>
+        </div>
+
+        <div class="mode-card">
+          <div class="mode-icon-ring">
+            <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+          </div>
+          <div class="mode-name">Coding Mode</div>
+          <div class="mode-desc">Open VS Code &amp; dev tools</div>
+          <button class="launch-btn" data-mode-cmd="coding mode">Launch</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MEMORY -->
+    <section class="view" id="view-memory">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:14px;color:var(--text-muted);">Saved personal facts &amp; recall</div>
+        <button class="launch-btn" id="refreshMemoriesBtn">Refresh Memories</button>
+      </div>
+      <div class="memory-list" id="memoryList">
+        <div class="memory-entry">Click "Refresh Memories" or ask JARVIS "what do you remember?"</div>
+      </div>
+    </section>
+
+    <!-- 5. SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="settings-tabs">
+        <button class="stab-btn active" data-stab="ai">AI</button>
+        <button class="stab-btn" data-stab="voice">Voice</button>
+        <button class="stab-btn" data-stab="appearance">Appearance</button>
+        <button class="stab-btn" data-stab="general">General</button>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-graphic">
+          <svg viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="52" stroke="rgba(56,189,248,0.22)" stroke-width="1.2" stroke-dasharray="4 6" />
+            <circle cx="60" cy="60" r="42" stroke="rgba(56,189,248,0.45)" stroke-width="1.5" />
+            <rect x="42" y="42" width="36" height="36" rx="6" fill="rgba(14,165,233,0.18)" stroke="#38bdf8" stroke-width="2" />
+            <rect x="51" y="51" width="18" height="18" rx="3" stroke="#7dd3fc" stroke-width="1.6" />
+            <line x1="50" y1="32" x2="50" y2="42" stroke="#38bdf8" stroke-width="2" />
+            <line x1="60" y1="30" x2="60" y2="42" stroke="#38bdf8" stroke-width="2" />
+            <line x1="70" y1="32" x2="70" y2="42" stroke="#38bdf8" stroke-width="2" />
+            <line x1="50" y1="78" x2="50" y2="88" stroke="#38bdf8" stroke-width="2" />
+            <line x1="60" y1="78" x2="60" y2="90" stroke="#38bdf8" stroke-width="2" />
+            <line x1="70" y1="78" x2="70" y2="88" stroke="#38bdf8" stroke-width="2" />
+            <line x1="32" y1="50" x2="42" y2="50" stroke="#38bdf8" stroke-width="2" />
+            <line x1="30" y1="60" x2="42" y2="60" stroke="#38bdf8" stroke-width="2" />
+            <line x1="32" y1="70" x2="42" y2="70" stroke="#38bdf8" stroke-width="2" />
+            <line x1="78" y1="50" x2="88" y2="50" stroke="#38bdf8" stroke-width="2" />
+            <line x1="78" y1="60" x2="90" y2="60" stroke="#38bdf8" stroke-width="2" />
+            <line x1="78" y1="70" x2="88" y2="70" stroke="#38bdf8" stroke-width="2" />
+          </svg>
+          <div class="settings-save-note" id="settingsSaveNote"></div>
+        </div>
+
+        <div class="setting-rows" id="settingsRows"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const appConfig = {
+      provider: "gemini",
+      backup: "ollama",
+      geminiModel: "gemini-3.5-flash-lite",
+      ollamaModel: "qwen2.5:7b",
+      coreAnimation: "orbital",
+      workspacePath: ""
+    };
+
+    const activeEngineBadge = document.getElementById("activeEngineBadge");
+    const settingsSaveNote = document.getElementById("settingsSaveNote");
+
+    function updateEngineBadge() {
+      if (appConfig.provider === "ollama") {
+        activeEngineBadge.textContent = `Ollama • ${appConfig.ollamaModel}`;
+      } else {
+        activeEngineBadge.textContent = `Gemini • ${appConfig.geminiModel}`;
+      }
+    }
+
+    async function syncConfigFromBackend() {
+      if (!window.jarvis?.getConfig) return;
+      try {
+        const cfg = await window.jarvis.getConfig();
+        if (cfg && typeof cfg === "object") {
+          Object.assign(appConfig, cfg);
+          updateEngineBadge();
+          renderSettingsTab(currentSettingsTab);
+        }
+      } catch {}
+    }
+
+    async function pushConfigUpdate(partial) {
+      Object.assign(appConfig, partial);
+      updateEngineBadge();
+      if (window.jarvis?.setConfig) {
+        try {
+          await window.jarvis.setConfig(partial);
+          settingsSaveNote.textContent = "✓ Applied to JARVIS Core";
+          setTimeout(() => { settingsSaveNote.textContent = ""; }, 2200);
+        } catch (err) {
+          settingsSaveNote.textContent = "Error: " + err.message;
+        }
+      }
+    }
+
+    function tickClock() {
+      document.getElementById("headerClock").textContent = new Date().toLocaleTimeString();
+    }
+    setInterval(tickClock, 1000);
+    tickClock();
+
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const views = document.querySelectorAll(".view");
+    const headerSubtitle = document.getElementById("headerSubtitle");
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.view;
+        navButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        headerSubtitle.textContent = btn.dataset.sub || "Your AI Assistant";
+
+        views.forEach((v) => v.classList.remove("active"));
+        const activeView = document.getElementById(`view-${target}`);
+        if (activeView) activeView.classList.add("active");
+
+        if (target === "system") refreshSystem();
+        if (target === "memory") loadMemoriesFromJarvis();
+        if (target === "settings") renderSettingsTab(currentSettingsTab);
+      });
+    });
+
+    let currentSettingsTab = "ai";
+    const stabButtons = document.querySelectorAll(".stab-btn");
+    const settingsRows = document.getElementById("settingsRows");
+
+    function renderSettingsTab(tab) {
+      currentSettingsTab = tab;
+
+      if (tab === "ai") {
+        settingsRows.innerHTML = `
+          <div class="setting-row">
+            <span class="setting-label">AI Provider</span>
+            <select class="hud-select" id="cfgProvider">
+              <option value="gemini" ${appConfig.provider === "gemini" ? "selected" : ""}>Gemini (Primary)</option>
+              <option value="ollama" ${appConfig.provider === "ollama" ? "selected" : ""}>Ollama (Local)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Backup AI</span>
+            <select class="hud-select" id="cfgBackup">
+              <option value="ollama" ${appConfig.backup === "ollama" ? "selected" : ""}>Ollama</option>
+              <option value="gemini" ${appConfig.backup === "gemini" ? "selected" : ""}>Gemini</option>
+              <option value="none" ${appConfig.backup === "none" ? "selected" : ""}>None</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Model</span>
+            <select class="hud-select" id="cfgModel">
+              <option value="gemini-3.5-flash-lite" ${appConfig.geminiModel === "gemini-3.5-flash-lite" && appConfig.provider === "gemini" ? "selected" : ""}>gemini-3.5-flash-lite</option>
+              <option value="gemini-2.5-flash" ${appConfig.geminiModel === "gemini-2.5-flash" && appConfig.provider === "gemini" ? "selected" : ""}>gemini-2.5-flash</option>
+              <option value="qwen2.5:7b" ${appConfig.provider === "ollama" ? "selected" : ""}>qwen2.5:7b (Local Ollama)</option>
+            </select>
+          </div>`;
+
+        document.getElementById("cfgProvider").addEventListener("change", (e) => {
+          pushConfigUpdate({ provider: e.target.value });
+          renderSettingsTab("ai");
+        });
+
+        document.getElementById("cfgBackup").addEventListener("change", (e) => {
+          pushConfigUpdate({ backup: e.target.value });
+        });
+
+        document.getElementById("cfgModel").addEventListener("change", (e) => {
+          const val = e.target.value;
+          if (val === "qwen2.5:7b") {
+            pushConfigUpdate({ provider: "ollama", ollamaModel: val });
+          } else {
+            pushConfigUpdate({ provider: "gemini", geminiModel: val });
+          }
+          renderSettingsTab("ai");
+        });
+        return;
+      }
+
+      if (tab === "voice") {
+        settingsRows.innerHTML = `
+          <div class="setting-row">
+            <span class="setting-label">Speech Engine</span>
+            <select class="hud-select"><option selected>Whisper (speech.py)</option></select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Input Trigger</span>
+            <select class="hud-select"><option selected>Click Mic Button</option></select>
+          </div>`;
+        return;
+      }
+
+      if (tab === "appearance") {
+        settingsRows.innerHTML = `
+          <div class="setting-row">
+            <span class="setting-label">Theme</span>
+            <select class="hud-select"><option selected>Cyber Cyan Dark</option></select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Core Animation</span>
+            <select class="hud-select" id="cfgAnim">
+              <option value="orbital" ${appConfig.coreAnimation === "orbital" ? "selected" : ""}>Orbital Rings</option>
+              <option value="pulse" ${appConfig.coreAnimation === "pulse" ? "selected" : ""}>Steady Pulse</option>
+            </select>
+          </div>`;
+
+        document.getElementById("cfgAnim").addEventListener("change", (e) => {
+          const mode = e.target.value;
+          document.body.classList.toggle("mode-pulse", mode === "pulse");
+          pushConfigUpdate({ coreAnimation: mode });
+        });
+        return;
+      }
+
+      settingsRows.innerHTML = `
+        <div class="setting-row">
+          <span class="setting-label">VS Code Workspace</span>
+          <input class="hud-input" id="cfgWorkspace" type="text" value="${appConfig.workspacePath || ""}" placeholder="C:\\Users\\pc\\Desktop\\JARVIS" />
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Memory Storage</span>
+          <select class="hud-select"><option selected>memory.json (Persistent)</option></select>
+        </div>`;
+
+      document.getElementById("cfgWorkspace").addEventListener("change", (e) => {
+        pushConfigUpdate({ workspacePath: e.target.value.trim() });
+      });
+    }
+
+    stabButtons.forEach((sb) => {
+      sb.addEventListener("click", () => {
+        stabButtons.forEach((b) => b.classList.remove("active"));
+        sb.classList.add("active");
+        renderSettingsTab(sb.dataset.stab);
+      });
+    });
+
+    const dialoguePanel = document.getElementById("dialoguePanel");
+    const homeInput = document.getElementById("homeInput");
+    const homeSendBtn = document.getElementById("homeSendBtn");
+    const homeVoiceBtn = document.getElementById("homeVoiceBtn");
+    const homeVisionBtn = document.getElementById("homeVisionBtn");
+    const coreSubstate = document.getElementById("coreSubstate");
+
+    function appendBubble(role, text, imageDataUrl = "") {
+      const div = document.createElement("div");
+      div.className = `bubble ${role}`;
+      div.textContent = text;
+      if (imageDataUrl) {
+        const img = document.createElement("img");
+        img.src = imageDataUrl;
+        img.alt = "Generated Image";
+        img.className = "bubble-generated-img";
+        div.appendChild(img);
+      }
+      dialoguePanel.appendChild(div);
+      dialoguePanel.scrollTop = dialoguePanel.scrollHeight;
+    }
+
+    async function sendHomeMessage(overrideText) {
+      const text = (typeof overrideText === "string" ? overrideText : homeInput.value).trim();
+      if (!text) return;
+      if (typeof overrideText !== "string") homeInput.value = "";
+
+      appendBubble("user", text);
+      document.body.classList.add("busy");
+      coreSubstate.textContent = "THINKING";
+
+      try {
+        const res = await window.jarvis.chat({ message: text, chatId: "home-main" });
+        const reply = res?.success ? res.answer : (res?.error || "No response.");
+        appendBubble("jarvis", reply, res?.imageDataUrl || "");
+      } catch (err) {
+        appendBubble("jarvis", "Error: " + err.message);
+      } finally {
+        document.body.classList.remove("busy");
+        coreSubstate.textContent = "ONLINE";
+      }
+    }
+
+    homeSendBtn.addEventListener("click", () => sendHomeMessage());
+    homeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendHomeMessage();
+      }
+    });
+
+    homeVoiceBtn.addEventListener("click", async () => {
+      if (!window.jarvis?.startVoice || document.body.classList.contains("listening")) return;
+      document.body.classList.add("listening", "busy");
+      coreSubstate.textContent = "LISTENING";
+      try {
+        const spoken = await window.jarvis.startVoice();
+        if (spoken) await sendHomeMessage(spoken);
+      } catch (err) {
+        appendBubble("jarvis", "Voice error: " + err.message);
+      } finally {
+        document.body.classList.remove("listening", "busy");
+        coreSubstate.textContent = "ONLINE";
+      }
+    });
+
+    homeVisionBtn.addEventListener("click", async () => {
+      if (!window.jarvis?.visionChat || document.body.classList.contains("busy")) return;
+
+      appendBubble("user", "📷 [Screenshot Captured]");
+      document.body.classList.add("busy");
+      coreSubstate.textContent = "CAPTURED";
+
+      try {
+        const res = await window.jarvis.visionChat({ chatId: "home-main" });
+        const reply = res?.success
+          ? res.answer
+          : (res?.error || "Screenshot capture failed.");
+        appendBubble("jarvis", reply);
+      } catch (err) {
+        appendBubble("jarvis", "Screenshot error: " + err.message);
+      } finally {
+        document.body.classList.remove("busy");
+        coreSubstate.textContent = "ONLINE";
+      }
+    });
+
+    document.querySelectorAll("[data-mode-cmd]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const cmd = btn.dataset.modeCmd;
+        if (window.jarvis?.chat) {
+          await window.jarvis.chat({ message: cmd, chatId: "modes" });
+        }
+      });
+    });
+
+    async function loadMemoriesFromJarvis() {
+      const listEl = document.getElementById("memoryList");
+      if (!window.jarvis?.chat) return;
+      try {
+        const res = await window.jarvis.chat({ message: "what do you remember?", chatId: "memory-view" });
+        const txt = res?.success ? res.answer : "Unable to load memories.";
+        const lines = txt.split("\n").map((l) => l.trim()).filter(Boolean);
+        listEl.innerHTML = lines.map((line) => `<div class="memory-entry">${line}</div>`).join("");
+      } catch (err) {
+        listEl.innerHTML = `<div class="memory-entry">Error: ${err.message}</div>`;
+      }
+    }
+    document.getElementById("refreshMemoriesBtn").addEventListener("click", loadMemoriesFromJarvis);
+
+    async function refreshSystem() {
+      if (!window.jarvis?.getSystemStatus) return;
+      try {
+        const s = await window.jarvis.getSystemStatus();
+        if (!s?.success) return;
+
+        if (s.cpu !== null) {
+          document.getElementById("sysCpuVal").textContent = `${Math.round(s.cpu)}%`;
+          document.getElementById("sysCpuBar").style.width = `${Math.min(100, s.cpu)}%`;
+        }
+        if (s.ram !== null) {
+          document.getElementById("sysRamVal").textContent = `${Math.round(s.ram)}%`;
+          document.getElementById("sysRamBar").style.width = `${Math.min(100, s.ram)}%`;
+        }
+        if (s.disk !== null) {
+          document.getElementById("sysDiskVal").textContent = `${Math.round(s.disk)}%`;
+          document.getElementById("sysDiskBar").style.width = `${Math.min(100, s.disk)}%`;
+        }
+        if (s.gpu !== null) {
+          document.getElementById("sysGpuVal").textContent = `${Math.round(s.gpu)}%`;
+          document.getElementById("sysGpuBar").style.width = `${Math.min(100, s.gpu)}%`;
+        }
+        document.getElementById("sysPowerVal").textContent =
+          s.battery !== null ? `${s.battery}%${s.charging ? " ⚡" : ""}` : "AC Power";
+
+        const netStatusEl = document.getElementById("sysNetStatus");
+        const netDetailEl = document.getElementById("sysNetDetail");
+        const netBarsEl = document.getElementById("sysNetBars");
+        if (s.networkConnected) {
+          netStatusEl.textContent = "Network Connected";
+          netStatusEl.className = "net-status-green";
+          netDetailEl.textContent = "↓ Internet & Search Grounding Ready";
+          netBarsEl.className = "signal-bars";
+        } else {
+          netStatusEl.textContent = "Network Disconnected";
+          netStatusEl.className = "net-status-offline";
+          netDetailEl.textContent = "⚠ Offline — Local Backup Active";
+          netBarsEl.className = "signal-bars offline";
+        }
+      } catch {}
+    }
+
+    renderSettingsTab("ai");
+    syncConfigFromBackend();
+    refreshSystem();
+    setInterval(refreshSystem, 10000);
+  </script>
+</body>
+</html>

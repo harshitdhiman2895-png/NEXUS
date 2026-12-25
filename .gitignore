@@ -1,0 +1,44 @@
+node_modules/
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+core/jarvis/memory/memory.json
+core/jarvis/generated_images/
+
+# Environment and credentials
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials.json
+secrets.json
+tokens.json
+
+# Private data
+memory.json
+*.db
+*.sqlite
+*.sqlite3
+
+# Build outputs and backups
+dist/
+build/
+out/
+_backups/
+*.exe
+*.msi
+
+# Generated content
+generated_images/
+
+# Development artifacts
+/1.0.0
+/NEXUS
+/JARVIS_AUDIT*.txt
+/sync.captureSession())
+/validate(document.data()))
+/{
+/core/mobile/preview.json

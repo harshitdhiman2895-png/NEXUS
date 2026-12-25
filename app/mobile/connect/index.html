@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080f17"><meta name="referrer" content="no-referrer"><title>NEXUS Call Engine</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="mobile.css"></head>
+<body><main>
+<header><div class="brand"><span class="brand-icon">N</span><div><b>NEXUS</b><small>Call Engine</small></div></div><button class="quiet" id="signout" hidden>Sign out</button></header>
+<section id="welcome" class="welcome"><p class="kicker">NEXUS MOBILE CONNECT</p><h1>Your world.<br><span>Connected.</span></h1><p>Sign in to call NEXUS and view previous conversations.</p><button class="primary" id="login" disabled>Continue with Google</button><p id="loginStatus" role="status">Loading…</p></section>
+<nav id="tabs" class="tabs" hidden aria-label="Mobile navigation"><button type="button" id="connectTab" aria-pressed="true">Call</button><button type="button" id="chatsTab" aria-pressed="false">Previous chats</button></nav>
+<section id="chats" hidden>
+<div class="section-head"><div><h1>Previous chats</h1><p>Saved conversations · Read only</p></div><button id="refresh" class="quiet">Refresh</button></div>
+<p id="historyStatus" role="status" class="status"></p>
+<div id="historyList" class="history-list"></div><button id="moreChats" class="quiet wide" hidden>More chats</button>
+<div id="historyDetail" hidden><div class="section-head"><button id="backChats" class="quiet">← Chats</button><h2 id="historyTitle"></h2></div><button id="moreTurns" class="quiet wide" hidden>Load earlier messages</button><div id="historyThread" class="history-thread" role="log"></div></div>
+<details id="results" hidden><summary>Saved task results</summary><div class="section-head"><p>Completion updates from your PC</p><button id="refreshResults" class="quiet">Refresh</button></div><p id="resultsStatus" role="status"></p><div id="resultsList" class="history-list"></div><button id="stopResultSpeech" class="quiet wide" hidden>Stop speaking</button></details></section>
+<section id="connect" hidden>
+<div class="connect-head"><div><h1>Call</h1><p id="status" role="status">PC not connected</p></div><button id="exit" class="quiet" hidden>Disconnect</button></div>
+<div id="pairInfo" class="pair-card"><h2 id="pairTitle">Pair with your PC</h2><p id="hint">Open Mobile Connect on your PC and scan its QR code.</p><strong id="code"></strong><form id="pastePair"><label for="pairLink">Pairing link</label><input id="pairLink" type="url" autocomplete="off" maxlength="500" placeholder="Paste a fresh QR link"><button type="submit">Pair</button></form><small>For iPhone alerts, add this site to your Home Screen, open it there, and paste a fresh QR link copied from your camera.</small></div>
+<section id="room" hidden>
+<div class="stage" id="reactorStage" data-state="idle"><div class="call-heading"><span class="call-dot"></span> NEXUS <span id="callClock" hidden>00:00</span></div>
+<button id="liveVoice" class="reactor" type="button" aria-pressed="false" aria-label="Start call" disabled><span class="ring ring-one"></span><span class="ring ring-two"></span><span class="ring ring-three"></span><span class="reactor-center"><span class="mic-symbol" aria-hidden="true"></span><span id="reactorLabel">START</span></span></button>
+<p id="voiceStatus" class="voice-status" role="status">Start call</p>
+<p id="trustStatus" class="trust"></p>
+<p id="callCaption" aria-live="polite"></p><button id="hearReply" type="button" hidden>Hear reply</button><button id="continueListening" type="button" hidden>Continue listening</button><div id="callControls" hidden><button id="endCall" type="button">End call</button><button id="callCancel" type="button" hidden>Cancel request</button></div><small id="voiceNote">Voice chat listens and replies while this page is open.</small>
+</div>
+<div id="pendingTask" class="pending-task" hidden><p id="pendingStatus" role="status"></p><button id="cancel" type="button">Cancel request</button></div>
+<p id="lastResult" class="last-result" role="status" hidden></p><button id="hearResult" class="quiet" type="button" hidden>Hear task result</button>
+<details class="alert-card"><summary>Completion alerts</summary><small>Enabling saves task results to your Firebase account until deleted and requests web notification permission for this pairing.</small><button id="alerts" type="button">Enable alerts</button><p id="alertStatus" role="status"></p></details>
+</section></section>
+</main><script type="module" src="phone.mjs"></script></body></html>

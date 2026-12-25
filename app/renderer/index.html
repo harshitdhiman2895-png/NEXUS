@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;">
+    <title>NEXUS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">N</div>
+            <div>
+                <h2>NEXUS</h2>
+                <span>INTELLIGENT ECOSYSTEM</span>
+            </div>
+        </div>
+
+        <div class="nav-label">COMMAND CENTER</div>
+
+        <nav>
+            <button class="nav-btn active" data-page="overview">◈ Overview</button>
+            <button class="nav-btn" data-page="jarvis">◎ NEXUS</button>
+            <button class="nav-btn" data-page="system">▥ System</button>
+            <button class="nav-btn" data-page="workspace">▱ Workspace</button>
+            <button class="nav-btn" data-page="automation">ϟ Automation</button>
+            <button class="nav-btn" data-page="devices">◇ Devices</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-btn" data-page="settings">⚙ Settings</button>
+
+            <div class="connection">
+                <span class="status-dot"></span>
+                <div>
+                    <strong id="connectionStatus">Connecting</strong>
+                    <small>NEXUS CORE</small>
+                </div>
+            </div>
+
+            <div class="version">NEXUS / V1.0</div>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">NEXUS / COMMAND CENTER</span>
+                <h2 id="pageTitle">Overview</h2>
+            </div>
+
+            <div class="header-right">
+                <span id="clock"></span>
+                <button id="collapseBtn" class="icon-btn">☰</button>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- OVERVIEW -->
+
+            <section id="overview" class="page active">
+
+                <div class="hero">
+                    <div class="hero-text">
+                        <span class="eyebrow cyan">YOUR DIGITAL ECOSYSTEM</span>
+                        <h1 id="greeting">Welcome back.</h1>
+                        <p>Intelligence, productivity and control.<br>All connected through NEXUS.</p>
+
+                        <button class="primary-btn" data-open="jarvis">
+                            Open Assistant →
+                        </button>
+                    </div>
+
+                    <div class="core-container">
+                        <div class="ring ring-one"></div>
+                        <div class="ring ring-two"></div>
+                        <div class="ring ring-three"></div>
+                        <div class="core"></div>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>System overview</h3>
+                    <span class="live-label">● LIVE</span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span>PROCESSOR</span>
+                        <strong id="cpuValue">--%</strong>
+                        <div class="progress"><div id="cpuBar"></div></div>
+                        <small>CPU utilization</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>MEMORY</span>
+                        <strong id="ramValue">--%</strong>
+                        <div class="progress"><div id="ramBar"></div></div>
+                        <small>RAM utilization</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>GRAPHICS</span>
+                        <strong id="gpuValue">--%</strong>
+                        <div class="progress"><div id="gpuBar"></div></div>
+                        <small>GPU utilization</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>STORAGE</span>
+                        <strong id="diskValue">--%</strong>
+                        <div class="progress"><div id="diskBar"></div></div>
+                        <small>Disk utilization</small>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <h3>Quick actions</h3>
+                </div>
+
+                <div class="action-grid">
+                    <button class="action-card" data-command="activate coding mode">
+                        <span class="action-icon">⌘</span>
+                        <strong>Coding Mode</strong>
+                        <small>Development environment</small>
+                    </button>
+
+                    <button class="action-card" data-command="activate gaming mode">
+                        <span class="action-icon">◇</span>
+                        <strong>Gaming Mode</strong>
+                        <small>Gaming environment</small>
+                    </button>
+
+                    <button class="action-card" data-command="activate editing mode">
+                        <span class="action-icon">▣</span>
+                        <strong>Editing Mode</strong>
+                        <small>Creative environment</small>
+                    </button>
+
+                    <button class="action-card" data-open="jarvis">
+                        <span class="action-icon">◎</span>
+                        <strong>AI Assistant</strong>
+                        <small>Intelligent assistance</small>
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- NEXUS -->
+
+            <section id="jarvis" class="page">
+
+                <div class="chat-panel">
+
+                    <div class="chat-header">
+                        <div class="mini-core"></div>
+                        <div>
+                            <h3>NEXUS</h3>
+                            <small id="aiStatus">Intelligence core ready</small>
+                        </div>
+
+                        <button id="newChatBtn" class="secondary-btn">
+                            + New chat
+                        </button>
+                    </div>
+
+                    <div id="messages" class="messages"></div>
+
+                    <form id="chatForm" class="chat-input">
+                        <button type="button" id="visionBtn" class="icon-btn" title="Screenshot vision">▣</button>
+
+                        <input id="messageInput"
+                               placeholder="AI Assistant anything..."
+                               autocomplete="off">
+
+                        <button type="submit" id="sendBtn" class="primary-btn">
+                            Send ↑
+                        </button>
+                    </form>
+
+                </div>
+
+            </section>
+
+            <!-- SYSTEM -->
+
+            <section id="system" class="page">
+                <h1 class="section-title">System Intelligence</h1>
+                <p class="description">Real-time performance monitoring.</p>
+
+                <div class="system-panel">
+                    <pre id="systemDetails">Loading system information...</pre>
+                </div>
+            </section>
+
+            <!-- WORKSPACE -->
+
+            <section id="workspace" class="page">
+                <h1 class="section-title">Workspace</h1>
+                <p class="description">Your connected development environment.</p>
+
+                <div class="panel">
+                    <button id="loadWorkspace" class="primary-btn">
+                        Browse workspace
+                    </button>
+
+                    <pre id="workspaceResult"></pre>
+                </div>
+            </section>
+
+            <!-- AUTOMATION -->
+
+            <section id="automation" class="page">
+                <h1 class="section-title">Automation</h1>
+
+                <div class="empty-state">
+                    <div class="empty-icon">ϟ</div>
+                    <h2>Automation Engine</h2>
+                    <p>Custom triggers, intelligent routines and connected workflows.</p>
+                    <span class="badge">IN DEVELOPMENT</span>
+                </div>
+            </section>
+
+            <!-- DEVICES -->
+
+            <section id="devices" class="page">
+                <h1 class="section-title">Connected Devices</h1>
+
+                <div class="empty-state">
+                    <div class="empty-icon">◇</div>
+                    <h2>NEXUS Device Network</h2>
+                    <p>Future integration with ESP32, robotics and smart-home devices.</p>
+                    <span class="badge">IN DEVELOPMENT</span>
+                </div>
+            </section>
+
+            <!-- SETTINGS -->
+
+            <section id="settings" class="page">
+                <h1 class="section-title">Settings</h1>
+
+                <div class="panel settings-panel">
+
+                    <label for="providerSelect">Primary AI provider</label>
+                    <select id="providerSelect">
+                        <option value="gemini">Gemini</option>
+                        <option value="ollama">Ollama</option>
+                    </select>
+
+                    <label for="backupSelect">Backup AI provider</label>
+                    <select id="backupSelect">
+                        <option value="ollama">Ollama</option>
+                        <option value="gemini">Gemini</option>
+                        <option value="none">Disabled</option>
+                    </select>
+
+                    <label for="geminiModel">Gemini model</label>
+                    <input id="geminiModel">
+
+                    <label for="ollamaModel">Ollama model</label>
+                    <input id="ollamaModel">
+
+                    <button id="saveSettingsBtn" class="primary-btn">
+                        Apply settings
+                    </button>
+
+                    <p id="settingsStatus"></p>
+
+                </div>
+            </section>
+
+        </div>
+
+        <footer>
+            <span>NEXUS INTELLIGENT ECOSYSTEM</span>
+            <span id="footerStatus">INITIALIZING</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="renderer.js"></script>
+</body>
+</html>

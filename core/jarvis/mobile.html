@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS Mobile</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #050608;
+            color: #f2f4f8;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 28px 18px;
+        }
+
+        .app { width: 100%; max-width: 520px; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #22252b;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 5px;
+        }
+
+        .status {
+            color: #79f7a2;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        .orb {
+            width: 116px;
+            height: 116px;
+            margin: 48px auto 24px;
+            border-radius: 50%;
+            border: 1px solid #7c879b;
+            box-shadow: 0 0 32px #8293b51f, inset 0 0 25px #8293b51a;
+            display: grid;
+            place-items: center;
+        }
+
+        .orb::after {
+            content: "";
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 1px solid #c9d4e8;
+            box-shadow: 0 0 18px #a8bbdf40;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 25px;
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8b919e;
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+
+        .panel {
+            background: #0c0e12;
+            border: 1px solid #252830;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            color: #a9b2c3;
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .metric {
+            background: #12151b;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .metric-label {
+            color: #9299a7;
+            font-size: 11px;
+        }
+
+        .metric-value {
+            font-size: 21px;
+            font-weight: 650;
+            margin-top: 7px;
+        }
+
+        .reply {
+            min-height: 75px;
+            color: #d7dbe4;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        form { display: flex; gap: 8px; }
+
+        input {
+            min-width: 0;
+            flex: 1;
+            background: #101218;
+            border: 1px solid #2b303b;
+            border-radius: 12px;
+            color: white;
+            padding: 15px 12px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus { border-color: #929fb8; }
+
+        button {
+            border: 0;
+            border-radius: 12px;
+            padding: 0 18px;
+            color: #07090d;
+            background: #e9edf5;
+            font-weight: 750;
+            letter-spacing: 1px;
+        }
+
+        button:disabled { opacity: .5; }
+
+        .note {
+            color: #747b89;
+            font-size: 11px;
+            line-height: 1.5;
+            text-align: center;
+            margin-top: 18px;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header>
+        <div class="logo">JARVIS</div>
+        <div class="status" id="connection">CONNECTING</div>
+    </header>
+
+    <div class="orb"></div>
+    <h1>Mobile Interface</h1>
+    <div class="subtitle">Your personal AI assistant</div>
+
+    <section class="panel">
+        <div class="panel-title">SYSTEM MONITOR</div>
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-label">CPU</div>
+                <div class="metric-value" id="cpu">--</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">RAM</div>
+                <div class="metric-value" id="ram">--</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">GPU</div>
+                <div class="metric-value" id="gpu">--</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">DISK</div>
+                <div class="metric-value" id="disk">--</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-title">JARVIS RESPONSE</div>
+        <div class="reply" id="reply">Connect to your PC to begin.</div>
+    </section>
+
+    <form id="commandForm">
+        <input id="command" placeholder="Ask JARVIS..." autocomplete="off" required>
+        <button id="send" type="submit">SEND</button>
+    </form>
+
+    <div class="note">
+        Your iPhone and PC must be on the same Wi-Fi network.
+        Keep this interface on your trusted home network.
+    </div>
+</div>
+
+<script>
+    const connection = document.getElementById("connection");
+    const reply = document.getElementById("reply");
+    const form = document.getElementById("commandForm");
+    const command = document.getElementById("command");
+    const send = document.getElementById("send");
+
+    async function api(path, options = {}) {
+        const response = await fetch(path, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Request failed");
+        }
+
+        return data;
+    }
+
+    async function updateStatus() {
+        try {
+            const data = await api("/api/status");
+
+            document.getElementById("cpu").textContent =
+                data.cpu == null ? "N/A" : data.cpu + "%";
+            document.getElementById("ram").textContent =
+                data.ram == null ? "N/A" : data.ram + "%";
+            document.getElementById("gpu").textContent =
+                data.gpu == null ? "N/A" : data.gpu + "%";
+            document.getElementById("disk").textContent =
+                data.disk == null ? "N/A" : data.disk + "%";
+
+            connection.textContent = "ONLINE";
+            connection.style.color = "#79f7a2";
+        } catch (error) {
+            connection.textContent = "OFFLINE";
+            connection.style.color = "#ff8585";
+        }
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const text = command.value.trim();
+        if (!text) return;
+
+        send.disabled = true;
+        reply.textContent = "JARVIS is thinking...";
+
+        try {
+            const data = await api("/api/chat", {
+                method: "POST",
+                body: JSON.stringify({ message: text })
+            });
+
+            reply.textContent = data.answer || "No response received.";
+            command.value = "";
+        } catch (error) {
+            reply.textContent = "Error: " + error.message;
+        } finally {
+            send.disabled = false;
+            command.focus();
+        }
+    });
+
+    updateStatus();
+    setInterval(updateStatus, 10000);
+</script>
+</body>
+</html>
